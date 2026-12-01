@@ -4,12 +4,22 @@ import java.util.*;
 
 public class FlashCard
 {
+    //edit to change file being used
+    public static String fileAddress = "data/numbers.txt";
+
     public static void main(String[] args) throws IOException 
     {
         // Create your map, you can assume it will always be <String, String>
         HashMap<String, String> map = new HashMap<>();
         // Set up file reading
-        Scanner info = new Scanner(new FileReader("data/numbers.txt"));
+        Scanner info = null;
+        try{
+            info = new Scanner(new FileReader(fileAddress));
+        }
+        catch(FileNotFoundException e){
+            System.out.println("File does not exist, edit the file address in the code.");
+            System.exit(0);
+        }
         // delimiters are # signs, line feeds,carriage returns
         info.useDelimiter("[#\\n\\r]");  
         
@@ -34,6 +44,7 @@ public class FlashCard
 
         boolean done = false;
         //replace false with the appropriate method call
+        //
         while (!done)   // Reads the key/value pairs from the file and puts them into the map   
         {
             key = "replace this with the appropriate method call";  
@@ -41,7 +52,6 @@ public class FlashCard
             info.nextLine();
             
             //Add the <key, value> pair to the map
-            
         }*/
 
         Scanner input = new Scanner(System.in);
@@ -83,6 +93,43 @@ public class FlashCard
 
     public static void practice(Scanner input, HashMap<String, String> map)
     {
+        System.out.println("Let's practice! You enter a value, and I'll tell you the result. Type \"quit\" to exit.");
+        while(true)
+        {
+            System.out.print("Enter a value: ");
+            String userInput = input.nextLine();
+            if(userInput.equalsIgnoreCase("quit"))
+                break;
+            else if(map.containsKey(userInput))
+            {
+                System.out.println("The result for \""+userInput+"\" is "+map.get(userInput));
+            }
+            else
+            {
+                System.out.println("No information available.");
+                System.out.println("Would you like to add information for it? (Y/N)");
+                String yn = input.nextLine();
+                if(yn.equalsIgnoreCase("y")||yn.equalsIgnoreCase("yes"))
+                {
+                    System.out.println("What should be the result for \""+userInput+"\"?: ");
+                    String value = input.nextLine();
+                    map.put(userInput,value);
+                    try{
+                        FileWriter writer = new FileWriter(fileAddress, true);
+                    }
+                    catch(Exception e)
+                    {
+                        System.out.println("buddy why did you delete the file while running the project");
+                    }
+                }
+                else if(yn.equalsIgnoreCase("n")||yn.equalsIgnoreCase("no"))
+                {
+                    System.out.println("Okay.");
+                }
+                else
+                    System.out.println("That's not one of the options, so I'll take that as a no.");
+            }
+        }
         clear();
     }
 
