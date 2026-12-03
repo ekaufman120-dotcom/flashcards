@@ -5,7 +5,7 @@ import java.util.*;
 public class FlashCard
 {
     //edit to change file being used
-    public static String fileAddress = "data/numbers.txt";
+    public static String fileAddress = "data/quit.txt";
 
     public static void main(String[] args) throws IOException 
     {
@@ -93,6 +93,7 @@ public class FlashCard
 
     public static void practice(Scanner input, HashMap<String, String> map)
     {
+        clear();
         System.out.println("Let's practice! You enter a value, and I'll tell you the result. Type \"quit\" to exit.");
         while(true)
         {
@@ -102,7 +103,7 @@ public class FlashCard
                 break;
             else if(map.containsKey(userInput))
             {
-                System.out.println("The result for \""+userInput+"\" is "+map.get(userInput));
+                System.out.println("The result for \""+userInput+"\" is \""+map.get(userInput)+"\".");
             }
             else
             {
@@ -138,6 +139,38 @@ public class FlashCard
 
     public static void quiz(Scanner input, HashMap<String, String> map)
     {
+        clear();
+        System.out.println("Quiz time! I'll ask you a certain number of questions, then tell you how many you got right!");
+        System.out.println("How many questions would you like? (0 exits to the main menu): ");
+        int questionAmount = -1;
+        while(questionAmount<1)
+        {
+            try{
+                questionAmount = Integer.parseInt(input.next());
+                if(questionAmount<0)
+                {
+                    System.out.println("Can't ask a negative number of questions, try again: ");
+                }
+                else if(questionAmount==0)
+                {
+                    System.out.println("Oh, ok. Bye then.");
+                    try{
+                        Thread.sleep(1500);
+                    }catch(Exception e){}
+                    clear();
+                    return;
+                }
+                else if(questionAmount>map.size())
+                {
+                    questionAmount=-1;
+                    System.out.println("Too many questions! Try something less than "+ (map.size()+1)+":");
+                }
+            }
+            catch(Exception e)
+            {
+                System.out.println("That's not a number, try again: ");
+            }
+        }
         clear();
     }
 
