@@ -116,6 +116,9 @@ public class FlashCard
                     map.put(userInput,value);
                     try{
                         FileWriter writer = new FileWriter(fileAddress, true);
+                        PrintWriter writer2 = new PrintWriter(writer);
+                        writer2.append(userInput+"#"+value);
+                        writer2.close();
                     }
                     catch(Exception e)
                     {
