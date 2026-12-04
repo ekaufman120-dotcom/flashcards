@@ -1,11 +1,12 @@
 import java.io.*;
+import java.lang.reflect.Array;
 //import java.security.Policy.Parameters;
 import java.util.*;
 
 public class FlashCard
 {
     //edit to change file being used
-    public static String fileAddress = "data/quit.txt";
+    public static String fileAddress = "data/numbers.txt";
 
     public static void main(String[] args) throws IOException 
     {
@@ -21,11 +22,25 @@ public class FlashCard
             System.exit(0);
         }
         // delimiters are # signs, line feeds,carriage returns
-        info.useDelimiter("[#\\n\\r]");  
-        
+        info.useDelimiter("[#\\r\\n]+");  //Line edited by copilot, the original base code doesn't work on Windows.
+        try{
+            info.next();
+            info.next();
+        }
+        catch(Exception e){
+            System.out.println("Warning: This file contains no header. Please add one by file editing.");
+            System.exit(0);
+        }
         while(info.hasNext())
         {
-            map.put(info.next(),info.next());
+            try{
+                map.put(info.next(),info.next());
+            }
+            catch(Exception e)
+            {
+                System.out.println("Incomplete key-value pair, fix it by manually editing the file.");
+                System.exit(0);
+            }
         }
         
         info.close();
@@ -37,7 +52,6 @@ public class FlashCard
         String keyInfo = "replace this with the appropriate method call";
         String valueInfo = "replace this with the appropriate method call";
         info.nextLine();
-
         
         String key;
         String value;
@@ -114,17 +128,17 @@ public class FlashCard
                 {
                     System.out.println("What should be the result for \""+userInput+"\"?: ");
                     String value = input.nextLine();
-                    map.put(userInput,value);
                     try{
                         FileWriter writer = new FileWriter(fileAddress, true);
-                        PrintWriter writer2 = new PrintWriter(writer);
-                        writer2.append(userInput+"#"+value);
+                        BufferedWriter writer2 = new BufferedWriter(writer);
+                        writer2.write("\n"+userInput+"#"+value);
                         writer2.close();
                     }
                     catch(Exception e)
                     {
-                        System.out.println("buddy why did you delete the file while running the project");
+                        System.out.println("Failed to add flashcard, it will disappear if restarting the program. "+e.getMessage());
                     }
+                    map.put(userInput,value);
                 }
                 else if(yn.equalsIgnoreCase("n")||yn.equalsIgnoreCase("no"))
                 {
@@ -139,6 +153,15 @@ public class FlashCard
 
     public static void quiz(Scanner input, HashMap<String, String> map)
     {
+        if(map.size()==0)
+        {
+            System.out.println("You don't have any flashcards! Make some in the practice tab.");
+            try{
+                Thread.sleep(1500);
+            }catch(Exception e){}
+            clear();
+            return;
+        }
         clear();
         System.out.println("Quiz time! I'll ask you a certain number of questions, then tell you how many you got right!");
         System.out.println("How many questions would you like? (0 exits to the main menu): ");
@@ -146,7 +169,7 @@ public class FlashCard
         while(questionAmount<1)
         {
             try{
-                questionAmount = Integer.parseInt(input.next());
+                questionAmount = Integer.parseInt(input.nextLine());
                 if(questionAmount<0)
                 {
                     System.out.println("Can't ask a negative number of questions, try again: ");
@@ -171,6 +194,29 @@ public class FlashCard
                 System.out.println("That's not a number, try again: ");
             }
         }
+        Object[] allKeys = map.keySet().toArray();
+        ArrayList<Object> unusedKeys = new ArrayList<>();
+        for(Object i:allKeys)
+            unusedKeys.add(i);
+        ArrayList<Object> questionKeys = new ArrayList<>();
+        while(questionKeys.size()<questionAmount)
+        {
+            int random = (int) (Math.random()*unusedKeys.size());
+            questionKeys.add(unusedKeys.remove(random));
+        }
+        int correctAnswers = 0;
+        for(Object i:questionKeys)
+        {
+            System.out.println("What is the other value for "+i+"?");
+            String answer = input.nextLine();
+            if(answer.equalsIgnoreCase(map.get(i)))
+                correctAnswers++;
+            System.out.println("Okay, next one!");
+        }
+        System.out.println("You got a "+(correctAnswers*100/(double)questionAmount)+"%.");
+        try{
+            Thread.sleep(1500);
+        }catch(Exception e){}
         clear();
     }
 
